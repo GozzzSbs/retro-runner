@@ -1,440 +1,256 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SubwayRanked</title>
+<title>Subway Surfers</title>
 
 <style>
-:root {
-  --cyan: #5cecff;
-  --blue: #1687ff;
-  --panel: rgba(15, 24, 47, .96);
-  --muted: #a9b9d8;
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  background:#102b4b;
+  color:#fff
+}
+button{font:inherit;cursor:pointer;border:0}
+
+#game-screen{
+  position:fixed;
+  inset:0;
+  background:#102b4b
+}
+#game{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1
+}
+#game canvas,#game-container canvas{
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  touch-action:manipulation
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: white;
-  font-family: Inter, Arial, sans-serif;
+#menu{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
   background:
-    radial-gradient(ellipse at 50% 35%, #68c7dc 0%, #278ebc 42%, #102444 100%);
+    linear-gradient(180deg,rgba(5,22,48,.30),rgba(4,17,39,.78)),
+    radial-gradient(ellipse at 50% 35%,#51c8e8 0%,#167bb4 42%,#09264b 100%)
 }
 
-.site-header {
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 24px;
-  background: rgba(9, 17, 37, .94);
-  border-bottom: 1px solid rgba(255,255,255,.13);
+.logo{
+  font-size:clamp(38px,8vw,76px);
+  font-weight:1000;
+  letter-spacing:-3px;
+  text-shadow:0 5px 0 #12345a,0 12px 30px #001a38
+}
+.logo span{color:#8df5ff}
+
+.subtitle{
+  margin:12px 0 42px;
+  font-size:clamp(14px,2.5vw,19px);
+  font-weight:700;
+  letter-spacing:2px;
+  text-shadow:0 2px 8px #00213e
 }
 
-.brand {
-  color: white;
-  font-size: 22px;
-  font-weight: 950;
-  letter-spacing: -.7px;
+.menu-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  width:min(290px,85vw)
 }
 
-.brand span { color: var(--cyan); }
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.menu-button{
+  padding:17px 24px;
+  border-radius:14px;
+  color:#07304b;
+  background:linear-gradient(180deg,#b7fbff,#42d5f5);
+  font-size:21px;
+  font-weight:1000;
+  box-shadow:0 7px 0 #147da8,0 12px 25px #001a3b80;
+  transition:transform .15s,filter .15s
+}
+.menu-button:hover{
+  transform:translateY(-3px);
+  filter:brightness(1.08)
+}
+.menu-button.shop{
+  color:#fff;
+  background:linear-gradient(180deg,#ffcf55,#f28a20);
+  box-shadow:0 7px 0 #a94b12,0 12px 25px #001a3b80
 }
 
-button {
-  cursor: pointer;
-  border: 0;
-  border-radius: 9px;
-  padding: 11px 16px;
-  color: white;
-  font-weight: 800;
-  background: #253653;
-  transition: transform .15s, filter .15s;
+#shop-modal{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#020b1dcc
+}
+#shop-modal.open{display:flex}
+
+.shop-card{
+  width:min(390px,100%);
+  padding:28px;
+  border:2px solid #8df5ff;
+  border-radius:18px;
+  background:#102b4b;
+  text-align:center;
+  box-shadow:0 20px 70px #0008
+}
+.shop-card h2{
+  margin:0 0 12px;
+  font-size:30px
+}
+.shop-card p{
+  color:#c6e8f4;
+  line-height:1.5
+}
+.close-button{
+  margin-top:18px;
+  padding:12px 25px;
+  border-radius:10px;
+  background:#8df5ff;
+  color:#07304b;
+  font-weight:900
 }
 
-button:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.15);
+#back-button{
+  display:none;
+  position:fixed;
+  z-index:20;
+  top:15px;
+  left:15px;
+  padding:11px 16px;
+  border-radius:10px;
+  background:#09264bdd;
+  color:#fff;
+  font-weight:900
 }
 
-button.primary {
-  color: #06172b;
-  background: linear-gradient(135deg, #8af7ff, #36baff);
-  box-shadow: 0 4px 18px #26c8ff38;
-}
+body.playing #menu{display:none}
+body.playing #back-button{display:block}
 
-button.active { outline: 2px solid var(--cyan); }
-
-main {
-  width: min(1180px, 96%);
-  margin: 25px auto;
-}
-
-.hero {
-  text-align: center;
-  margin: 18px 0 22px;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: clamp(28px, 4vw, 44px);
-  font-weight: 950;
-  text-shadow: 0 4px 0 #10213b;
-}
-
-.hero p {
-  margin: 9px 0;
-  color: #e4f5ff;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 18px;
-  align-items: start;
-}
-
-.game-frame {
-  position: relative;
-  min-height: 430px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 2px solid #8aeaff;
-  border-radius: 15px;
-  background: #10213b;
-  box-shadow: 0 18px 55px #07152d66;
-}
-
-#game-container {
-  z-index: 2 !important;
-  pointer-events: auto !important;
-}
-
-#game,
-#game canvas,
-#game-container canvas {
-  pointer-events: auto !important;
-  touch-action: manipulation;
-}
-
-.game-caption {
-  pointer-events: none !important;
-}
-  border: 2px solid #8aeaff;
-  border-radius: 15px;
-  background: #10213b;
-  box-shadow: 0 18px 55px #07152d66;
-}
-
-/* Le jeu Unity est chargé par le script existant. */
-#game, canvas {
-  max-width: 100%;
-}
-
-.game-caption {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 5;
-  padding: 8px 11px;
-  border-radius: 8px;
-  background: #09162ccc;
-  font-size: 12px;
-  pointer-events: none;
-}
-
-.side-panel {
-  padding: 19px;
-  border: 1px solid #ffffff20;
-  border-radius: 15px;
-  background: var(--panel);
-  box-shadow: 0 18px 55px #07152d66;
-}
-
-.side-panel h2 { margin: 0 0 7px; }
-
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.rank-card {
-  margin: 17px 0;
-  padding: 15px;
-  text-align: center;
-  border: 1px solid #5cecff50;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #172c4b, #101b34);
-}
-
-.rank-icon { font-size: 38px; }
-
-.rank-name {
-  margin-top: 6px;
-  color: var(--cyan);
-  font-size: 23px;
-  font-weight: 950;
-}
-
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 11px 0;
-  border-bottom: 1px solid #ffffff12;
-  font-size: 14px;
-}
-
-.full { width: 100%; margin-top: 10px; }
-
-.bottom-nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 19px 0;
-}
-
-.notice {
-  margin-top: 12px;
-  padding: 11px;
-  border-radius: 9px;
-  color: #dceaff;
-  background: #ffffff0d;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: #050b18b8;
-  backdrop-filter: blur(7px);
-}
-
-.modal-backdrop.show { display: flex; }
-
-.modal {
-  width: min(430px, 100%);
-  padding: 24px;
-  text-align: center;
-  border: 1px solid #7aeaff75;
-  border-radius: 17px;
-  background: #111e38;
-  box-shadow: 0 20px 80px #0008;
-}
-
-.modal h2 { margin-top: 0; }
-
-.modal-buttons {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 18px;
-}
-
-#modalMessage {
-  color: var(--cyan);
-  min-height: 24px;
-  font-size: 14px;
-}
-
-@media (max-width: 800px) {
-  .site-header { padding: 0 12px; }
-  .brand { font-size: 18px; }
-  .nav button { padding: 9px; font-size: 12px; }
-  .layout { grid-template-columns: 1fr; }
-  .game-frame { min-height: 320px; }
+@media(max-width:600px){
+  .subtitle{margin-bottom:32px}
+  .menu-button{font-size:19px;padding:15px}
 }
 </style>
 
 <script>
-window.showUnitywebNoSupport = function() {};
+window.showUnitywebNoSupport = function(){};
 window.parent.showUnitywebNoSupport = window.showUnitywebNoSupport;
 
 window.config = {
   loader: "unity",
   debug: false,
-  title: "SubwayRanked",
+  title: "Subway Surfers",
   unityVersion: "2019.4.18f1",
   unityWebglLoaderUrl: "UnityLoader2019.2.js",
   unityWebglBuildUrl: "Build/SanFrancisco/SanFrancisco.json",
   numScreenshots: 0,
   companyName: "GozzzSbs",
-  productName: "SubwayRanked"
+  productName: "Subway Surfers"
 };
 </script>
 </head>
 
 <body>
-<header class="site-header">
-  <div class="brand">SUBWAY<span>RANKED</span></div>
-  <nav class="nav">
-    <button onclick="openModal('rank')">🏆 Ranked</button>
-    <button class="primary" onclick="openModal('duel')">⚔️ Duel 1v1</button>
-  </nav>
-</header>
 
-<main>
-  <section class="hero">
-    <h1>SUBWAY<span style="color:var(--cyan)">RANKED</span></h1>
-    <p>Run. Compete. Climb the ranks.</p>
-  </section>
+<div id="game-screen">
+  <div id="game"></div>
+</div>
 
-  <div class="layout">
-    <section>
-      <div class="game-frame">
-        <div class="game-caption">🎮 SUBWAY SURFERS · SAN FRANCISCO</div>
-        <div id="game"></div>
-      </div>
+<section id="menu">
+  <div class="logo">SUBWAY <span>SURFERS</span></div>
 
-      <div class="bottom-nav">
-        <button class="primary" onclick="openModal('duel')">⚔️ Find a Duel</button>
-        <button onclick="openModal('rank')">🏆 My Rank</button>
-        <button onclick="openModal('settings')">⚙️ Settings</button>
-      </div>
-    </section>
+  <div class="subtitle">PRÊT POUR LA COURSE ?</div>
 
-    <aside class="side-panel">
-      <h2>🏆 Ranked Profile</h2>
-      <p class="muted">Your competitive dashboard</p>
-
-      <div class="rank-card">
-        <div class="rank-icon">🥉</div>
-        <div class="rank-name">Bronze III</div>
-        <div class="muted">Placement matches required</div>
-      </div>
-
-      <div class="stat-row"><span>Rating</span><strong>Unranked</strong></div>
-      <div class="stat-row"><span>Wins</span><strong>0</strong></div>
-      <div class="stat-row"><span>Losses</span><strong>0</strong></div>
-      <div class="stat-row"><span>Win rate</span><strong>—</strong></div>
-
-      <button class="primary full" onclick="openModal('duel')">FIND GAME</button>
-
-      <div class="notice">
-        <strong>1v1 Ranked</strong><br>
-        Challenge another player and compete for rank.
-        Online matchmaking requires a multiplayer server.
-      </div>
-    </aside>
+  <div class="menu-buttons">
+    <button class="menu-button" onclick="startRun()">▶ JOUER</button>
+    <button class="menu-button shop" onclick="openShop()">🛒 BOUTIQUE</button>
   </div>
-</main>
+</section>
 
-<div id="modalBackdrop" class="modal-backdrop">
-  <section class="modal">
-    <h2 id="modalTitle">SubwayRanked</h2>
-    <p id="modalDescription" class="muted"></p>
-    <div id="modalMessage"></div>
-    <div class="modal-buttons">
-      <button class="primary" id="modalAction">Continue</button>
-      <button onclick="closeModal()">Close</button>
-    </div>
-  </section>
+<button id="back-button" onclick="backToMenu()">← MENU</button>
+
+<div id="shop-modal" onclick="if(event.target===this)closeShop()">
+  <div class="shop-card">
+    <h2>🛒 Boutique</h2>
+    <p>La boutique arrive bientôt !</p>
+    <button class="close-button" onclick="closeShop()">FERMER</button>
+  </div>
 </div>
 
 <script src="./4399.z.js"></script>
 <script src="./UnityLoader2019.2.js"></script>
 <script src="./unity.js"></script>
+
 <script>
 window.PokiSDK = {
-  init: () => Promise.resolve(),
-  gameLoadingStart: () => Promise.resolve(),
-  gameLoadingProgress: () => Promise.resolve(),
-  gameLoadingFinished: () => Promise.resolve(),
-  gameplayStart: () => Promise.resolve(),
-  gameplayStop: () => Promise.resolve(),
-  commercialBreak: () => Promise.resolve(),
-  rewardedBreak: () => Promise.resolve(true),
-  togglePlayerAdvertisingConsent: () => Promise.resolve(),
-  setPlayerAge: () => Promise.resolve(),
-  displayAd: () => Promise.resolve(),
-  destroyAd: () => Promise.resolve(),
-  isAdBlocked: () => false,
-  getLeaderboard: () => Promise.resolve([]),
-  shareable: () => Promise.resolve(false),
-  setDebug: () => {},
-  customEvent: () => {},
-  roundStart: () => Promise.resolve(),
-  roundEnd: () => Promise.resolve(),
-  levelStart: () => Promise.resolve(),
-  levelEnd: () => Promise.resolve(),
-  happyTime: () => Promise.resolve()
+  init:()=>Promise.resolve(),
+  gameLoadingStart:()=>Promise.resolve(),
+  gameLoadingProgress:()=>Promise.resolve(),
+  gameLoadingFinished:()=>Promise.resolve(),
+  gameplayStart:()=>Promise.resolve(),
+  gameplayStop:()=>Promise.resolve(),
+  commercialBreak:()=>Promise.resolve(),
+  rewardedBreak:()=>Promise.resolve(true),
+  togglePlayerAdvertisingConsent:()=>Promise.resolve(),
+  setPlayerAge:()=>Promise.resolve(),
+  displayAd:()=>Promise.resolve(),
+  destroyAd:()=>Promise.resolve(),
+  isAdBlocked:()=>false,
+  getLeaderboard:()=>Promise.resolve([]),
+  shareable:()=>Promise.resolve(false),
+  setDebug:()=>{},
+  customEvent:()=>{},
+  roundStart:()=>Promise.resolve(),
+  roundEnd:()=>Promise.resolve(),
+  levelStart:()=>Promise.resolve(),
+  levelEnd:()=>Promise.resolve(),
+  happyTime:()=>Promise.resolve()
 };
 
-function openModal(type) {
-  const title = document.getElementById("modalTitle");
-  const desc = document.getElementById("modalDescription");
-  const message = document.getElementById("modalMessage");
-  const action = document.getElementById("modalAction");
-
-  message.textContent = "";
-
-  if (type === "duel") {
-    title.textContent = "⚔️ Ranked Duel";
-    desc.textContent = "Challenge another SubwayRanked player.";
-    message.textContent = "Online matchmaking is not connected yet.";
-    action.textContent = "Search for Game";
-    action.onclick = () => {
-      message.textContent =
-        "A multiplayer matchmaking server must be configured first.";
-    };
-  } else if (type === "rank") {
-    title.textContent = "🏆 Your Rank";
-    desc.textContent = "Your profile and rating will appear here.";
-    message.textContent = "UNRANKED · Placement matches not completed";
-    action.textContent = "OK";
-    action.onclick = closeModal;
-  } else {
-    title.textContent = "⚙️ Settings";
-    desc.textContent = "SubwayRanked interface settings.";
-    message.textContent = "More settings can be added here.";
-    action.textContent = "OK";
-    action.onclick = closeModal;
-  }
-
-  document.getElementById("modalBackdrop").classList.add("show");
+function startRun(){
+  document.body.classList.add("playing");
+  closeShop();
 }
 
-function closeModal() {
-  document.getElementById("modalBackdrop").classList.remove("show");
+function backToMenu(){
+  document.body.classList.remove("playing");
 }
 
-document.getElementById("modalBackdrop").addEventListener("click", event => {
-  if (event.target.id === "modalBackdrop") closeModal();
+function openShop(){
+  document.getElementById("shop-modal").classList.add("open");
+}
+
+function closeShop(){
+  document.getElementById("shop-modal").classList.remove("open");
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeShop();
 });
 </script>
-<script>
-(function () {
-  const originalSetItem = Storage.prototype.setItem;
 
-  Storage.prototype.setItem = function (key, value) {
-    return originalSetItem.call(this, key, value);
-  };
-
-  window.addEventListener("beforeunload", function () {
-    try {
-      localStorage.setItem("subwayranked-visited", "1");
-    } catch (e) {}
-  });
-})();
-</script>
-<script src="unity.js"></script>
 </body>
 </html>
